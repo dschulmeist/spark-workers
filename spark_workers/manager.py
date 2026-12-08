@@ -60,14 +60,20 @@ class BackendHealth:
     async def probe(self, client, threshold):
         self.checked_at = time.time()
         try:
-            response = await client.get(self.settings["base_url"] + "/models", timeout=3)
+            headers = None
+            if key_file := self.settings.get("api_key_file"):
+                api_key = Path(key_file).expanduser().read_text().strip()
+                if not api_key:
+                    raise ValueError("Configured API key file is empty")
+                headers = {"Authorization": f"Bearer {api_key}"}
+            response = await client.get(self.settings["base_url"] + "/models", headers=headers, timeout=3)
             response.raise_for_status()
             models = response.json()["data"]
             if self.settings["model"] not in {m["id"] for m in models}:
                 raise ValueError("Expected model is not loaded")
             self.available, self.failures, self.error = True, 0, None
             return True
-        except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+        except (httpx.HTTPError, OSError, ValueError, KeyError, TypeError) as error:
             self.failures += 1
             self.error = str(error)[:400]
             if self.failures >= threshold:

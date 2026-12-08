@@ -51,7 +51,7 @@ Edit `config.json`. For a single model server, use:
 }
 ```
 
-Replace `base_url`, `provider`, and `model` with your actual values. Configure the matching provider in [OpenCode](https://opencode.ai/v2/docs/providers/#custom) too: Spark workers checks the endpoint's model inventory, but OpenCode owns inference configuration and credentials. The scheduler does not create OpenCode providers. For this example, OpenCode must know provider `primary` and model `qwen-model`, pointing to the same endpoint. The endpoint's `/models` response must list that exact model ID.
+Replace `base_url`, `provider`, and `model` with your actual values. Configure the matching provider in [OpenCode](https://opencode.ai/v2/docs/providers/#custom) too: Spark workers checks the endpoint's model inventory, but OpenCode owns inference configuration and credentials. The scheduler does not create OpenCode providers. For this example, OpenCode must know provider `primary` and model `qwen-model`, pointing to the same endpoint. The endpoint's `/models` response must list that exact model ID. For a protected inventory, set optional `api_key_file` to a local file containing the bearer token; the scheduler reads it when probing `/models`.
 
 [config.example.json](config.example.json) also shows two backends with conditional capacity: primary allows two tasks, or three while secondary is unavailable. A busy backend is still available. Limits cover this scheduler's tasks, not other users of the model servers.
 
